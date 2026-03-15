@@ -1,0 +1,513 @@
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>ACS Match Tracker</title>
+  <style>
+    :root{--dark:#0f172a;--muted:#64748b;--line:#cbd5e1;--soft:#f8fafc;--green:#059669;--green-soft:#ecfdf5;--amber:#d97706}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(to bottom,#e2e8f0,#fff,#e2e8f0);color:var(--dark)}
+    .app{max-width:1280px;margin:0 auto;padding:16px}
+    .card{background:rgba(255,255,255,.97);border-radius:24px;box-shadow:0 10px 30px rgba(15,23,42,.08);border:1px solid rgba(203,213,225,.75);overflow:hidden}
+    .hero{background:var(--dark);color:#fff;padding:20px;margin-bottom:20px}
+    .hero-top,.row{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+    .hero h1{margin:6px 0 4px;font-size:32px}
+    .sub{color:#cbd5e1;font-size:14px}
+    .inputs{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;max-width:940px}
+    input,button{font:inherit}
+    input,select{height:48px;border:1px solid var(--line);border-radius:16px;padding:0 14px;background:#fff;color:var(--dark);min-width:120px;width:100%}
+    button{min-height:48px;border:none;border-radius:16px;padding:0 16px;background:var(--dark);color:#fff;font-weight:700;cursor:pointer}
+    button.secondary{background:#e2e8f0;color:var(--dark)}
+    button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+    button.small{min-height:40px;padding:0 12px;border-radius:12px}
+    button.big-action{min-height:64px;font-size:20px;padding:0 22px;border-radius:20px}
+    .top-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+    .score-box,.timer-box{background:rgba(255,255,255,.08);border-radius:22px;padding:16px}
+    .score-grid{display:grid;grid-template-columns:1fr 64px 1fr;align-items:center;text-align:center}
+    .score-label{font-size:14px;color:#cbd5e1}
+    .score-value{font-size:54px;font-weight:800;margin-top:2px}
+    .timer-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+    .timer-big{text-align:center;font-size:58px;font-weight:800;letter-spacing:1px;margin:8px 0 14px}
+    .timer-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+    .main-grid{display:grid;grid-template-columns:1.35fr .85fr;gap:20px;margin-bottom:20px;align-items:start}
+    .right-col{display:flex;flex-direction:column;gap:20px}
+    .section{padding:18px}
+    .section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
+    .section-title{margin:0;font-size:28px;font-weight:800}
+    .section-note{margin-top:4px;color:var(--muted);font-size:14px}
+    .score-pill{min-width:92px;text-align:center;background:var(--dark);color:white;border-radius:18px;padding:10px 14px}
+    .score-pill small{display:block;opacity:.7;text-transform:uppercase;font-size:11px;letter-spacing:.08em;margin-bottom:4px}
+    .score-pill strong{font-size:34px;line-height:1}
+    .block{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+    .players-list{max-height:60vh;overflow:auto;padding-right:4px}
+    .player-row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:14px;background:white;border:1px solid #e2e8f0;border-radius:18px;margin-bottom:10px}
+    .player-row.on-field{background:var(--green-soft);border-color:#86efac}
+    .player-name{font-weight:700;font-size:17px}
+    .player-sub{color:var(--muted);font-size:14px;margin-top:4px}
+    .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    .badge{background:var(--dark);color:white;border-radius:12px;padding:10px 14px;min-width:46px;text-align:center;font-weight:700}
+    .mini-tag{display:inline-block;background:var(--green);color:white;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700}
+    .status-tag{display:inline-block;background:var(--amber);color:white;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700}
+    .status-tag.ok{background:var(--green)}
+    .empty{border:1px dashed var(--line);border-radius:18px;padding:16px;background:var(--soft);color:var(--muted)}
+    .opponent-box{padding:18px;text-align:center;background:var(--soft);border:1px solid var(--line);border-radius:18px}
+    .opponent-goals{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:10px}
+    .opponent-goals .big{min-width:120px;border-radius:16px;background:var(--dark);color:white;padding:16px 18px}
+    .opponent-goals .big small{display:block;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+    .opponent-goals .big strong{font-size:44px;line-height:1}
+    .timeline-count{background:#f1f5f9;color:var(--muted);border-radius:14px;padding:10px 12px;font-size:14px}
+    .timeline-list,.history-list{max-height:42vh;overflow:auto;padding-right:4px}
+    .event-row,.history-row{display:flex;justify-content:space-between;gap:12px;background:white;border:1px solid #e2e8f0;border-radius:18px;padding:14px;margin-bottom:10px}
+    .event-left{display:flex;gap:12px;min-width:0}
+    .event-icon{width:36px;height:36px;border-radius:12px;background:var(--dark);color:white;display:flex;align-items:center;justify-content:center;font-size:16px;flex:0 0 auto}
+    .event-label{font-weight:700;word-break:break-word}
+    .event-meta{color:var(--muted);font-size:14px;margin-top:4px}
+    .team-tag{background:#f1f5f9;color:#334155;border-radius:14px;padding:8px 10px;height:fit-content;white-space:nowrap;font-size:13px;font-weight:700}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;max-height:220px;overflow:auto;padding-right:4px}
+    .chip{height:auto;min-height:40px;padding:10px 12px;border-radius:999px;background:#fff;color:var(--dark);border:1px solid var(--line);font-weight:600}
+    .hint{font-size:12px;color:var(--muted);margin-top:8px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+    dialog{border:none;border-radius:22px;padding:0;max-width:560px;width:calc(100% - 24px);box-shadow:0 30px 80px rgba(0,0,0,.25)}
+    dialog::backdrop{background:rgba(15,23,42,.45)}
+    .modal-body{padding:18px}
+    .modal-list{display:flex;flex-direction:column;gap:10px;max-height:55vh;overflow:auto}
+    .install-note{font-size:12px;color:#cbd5e1;margin-top:8px}
+    .roster-details{margin-bottom:12px}.roster-details summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.roster-details summary::-webkit-details-marker{display:none}.roster-details .arrow{transition:transform .2s ease}.roster-details[open] .arrow{transform:rotate(180deg)}.print-template{display:none}
+    @media (max-width:980px){.top-grid,.main-grid{grid-template-columns:1fr}.section-title{font-size:24px}.score-value{font-size:42px}.timer-big{font-size:46px}.players-list,.timeline-list,.history-list{max-height:none}}
+    @media print{
+      body{background:#fff}
+      .app>.card.hero,.main-grid{display:none!important}
+      .print-template{display:block;padding:24px;font-family:Arial,Helvetica,sans-serif}
+      .print-template h1{margin:0 0 8px;font-size:28px}
+      .print-template h2{margin:24px 0 10px;font-size:18px}
+      .print-template .muted{color:#64748b}
+      .print-template table{width:100%;border-collapse:collapse}
+      .print-template th,.print-template td{padding:8px 0;border-bottom:1px solid #ddd;text-align:left}
+      .print-template .right{text-align:right}
+      @page{size:A4;margin:14mm}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card hero">
+      <div class="hero-top">
+        <div style="flex:1 1 680px;">
+          <div style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.7;">ACS Match Tracker</div>
+          <h1 id="matchTitle">ACS vs Dukla</h1>
+          <div class="sub">Založíš nové utkání, zadáš soupeře a zapisuješ góly, playtime i průběh zápasu.</div>
+          <div class="inputs">
+            <div style="flex:1 1 180px;"><input id="opponentInput" placeholder="Soupeř" value="" /></div>
+            <div style="flex:1 1 140px;"><input id="periodInput" placeholder="Počet částí zápasu" value="" inputmode="numeric" /></div>
+            <div style="flex:1 1 140px;"><input id="minutesInput" placeholder="Počet minut" value="" inputmode="numeric" /></div>
+            <button id="newMatchBtn">Založit nové utkání</button>
+          </div>
+          <div class="install-note">Po prvním otevření v Safari dej Sdílet → Přidat na plochu. Pak poběží offline.</div>
+        </div>
+        <div class="toolbar">
+          <button class="secondary" id="saveHistoryBtn">Uložit do historie</button>
+          <button class="secondary" id="exportBtn">Export PDF</button>
+          <button class="secondary" id="resetBtn">Reset utkání</button>
+        </div>
+      </div>
+
+      <div class="action-strip">
+        <div class="action-card">
+          <div class="action-center">
+            <button class="goal-btn" id="bigGoalBtn">⚽ GÓL ACS</button>
+          </div>
+        </div>
+
+        <div class="action-card">
+          <div class="action-center">
+            <button class="secondary stat-btn" id="shotOnMinusBtn">−</button>
+            <div class="action-stat">🎯 <span id="shotsOnTop">0</span></div>
+            <button class="secondary stat-btn" id="shotOnPlusBtn">+</button>
+          </div>
+        </div>
+
+        <div class="action-card">
+          <div class="action-center">
+            <button class="secondary stat-btn" id="shotOffMinusBtn">−</button>
+            <div class="action-stat">🌀 <span id="shotsOffTop">0</span></div>
+            <button class="secondary stat-btn" id="shotOffPlusBtn">+</button>
+          </div>
+        </div>
+
+        <div class="action-card">
+          <div class="action-center">
+            <button class="goal-btn secondary" id="quickOpponentGoalBtn">⚽ GÓL SOUPEŘE</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-grid">
+        <div class="score-box">
+          <div class="score-grid">
+            <div><div class="score-label">ACS</div><div class="score-value" id="acsScoreTop">0</div></div>
+            <div style="font-size:28px;font-weight:800;opacity:.8;">:</div>
+            <div><div class="score-label" id="opponentLabelTop">Dukla</div><div class="score-value" id="opponentScoreTop">0</div></div>
+          </div>
+        </div>
+        <div class="timer-box">
+          <div class="timer-head">
+            <div><div class="score-label">Časomíra</div><div style="font-size:20px;font-weight:800;">Úsek <span id="currentPeriodLabel">1</span> / <span id="totalPeriodsLabel">4</span></div></div>
+            <div class="score-label" style="text-align:right;"><span id="minutesPerPeriodLabel">15</span> min / úsek</div>
+          </div>
+          <div class="timer-big" id="timerDisplay">15:00</div>
+          <div class="timer-actions">
+            <button id="timerToggleBtn">Start</button>
+            <button class="secondary" id="timerResetBtn">Reset úseku</button>
+            <button class="secondary" id="timerNextBtn">Další úsek</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card section">
+        <div class="section-head">
+          <div><h2 class="section-title">ACS</h2><div class="section-note">Zapisuj hráčky, góly a kdo je právě na hřišti.</div></div>
+          <div class="score-pill"><small>Skóre</small><strong id="acsScorePanel">0</strong></div>
+        </div>
+
+        <div class="block">
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;">
+            <div><div style="font-size:14px;font-weight:700;color:#334155;">Hráčky na hřišti</div><div style="font-size:12px;color:#64748b;margin-top:4px;">Zeleně označené jsou právě ve hře. Cíl je 5 hráček.</div></div>
+            <div id="onFieldBadge" class="status-tag">0/5 ve hře</div>
+          </div>
+        </div>
+
+        <details class="block roster-details">
+          <summary>
+            <div>
+              <div style="font-size:14px;font-weight:700;color:#334155;">Přidat hráčku ze seznamu</div>
+              <div class="hint" style="margin-top:4px;">Rozbal jen když chceš vybírat kmenové hráčky.</div>
+            </div>
+            <div class="arrow" style="font-size:18px;color:#64748b;">⌄</div>
+          </summary>
+          <div style="margin-top:12px;">
+            <div class="row">
+              <div style="flex:1 1 260px;">
+                <input id="rosterSearchInput" list="rosterOptions" placeholder="Začni psát jméno hráčky" />
+                <datalist id="rosterOptions"></datalist>
+              </div>
+              <button id="addRosterSearchBtn">Přidat</button>
+            </div>
+            <div class="hint">Funguje i na iPadu. Můžeš také kliknout na jméno níže.</div>
+            <div id="quickRosterChips" class="chips" style="margin-top:10px;"></div>
+          </div>
+        </details>
+
+        <div class="block">
+          <div style="font-size:14px;font-weight:700;color:#334155;margin-bottom:10px;">Přidat hráčku mimo seznam</div>
+          <div class="row">
+            <div style="flex:1 1 260px;"><input id="customPlayerInput" placeholder="Např. hostování do ACS" /></div>
+            <button id="addCustomBtn">Přidat hostování</button>
+          </div>
+        </div>
+
+        <div class="players-list" id="acsPlayersList"></div>
+      </div>
+
+      <div class="right-col">
+        <div class="card section">
+          <div class="section-head">
+            <div><h2 class="section-title" id="opponentTitle">Dukla</h2><div class="section-note">U soupeře zapisuješ jen celkový počet gólů.</div></div>
+            <div class="score-pill"><small>Skóre</small><strong id="opponentScorePanel">0</strong></div>
+          </div>
+          <div class="opponent-box">
+            <div style="font-size:14px;color:#475569;">Přidávej nebo ubírej góly soupeře.</div>
+            <div class="opponent-goals">
+              <button class="ghost" id="opponentMinusBtn" style="width:56px;">−</button>
+              <div class="big"><small>Góly</small><strong id="opponentGoalsBig">0</strong></div>
+              <button id="opponentPlusBtn" style="width:56px;">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card section timeline-card">
+          <div class="section-head">
+            <div><h2 class="section-title">Průběh utkání</h2><div class="section-note">Automatický seznam gólových situací během zápasu.</div></div>
+            <div class="timeline-count">Událostí: <span id="eventsCount">0</span></div>
+          </div>
+          <div class="timeline-list" id="timelineList"></div>
+        </div>
+
+        <div class="card section">
+          <div class="section-head">
+            <div><h2 class="section-title">Historie zápasů</h2><div class="section-note">Uložené zápasy v tomto zařízení.</div></div>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="print-template" id="printTemplate"></div>
+  </div>
+
+  <dialog id="goalDialog">
+    <div class="modal-body">
+      <div class="section-head" style="margin-bottom:10px;">
+        <div><h2 class="section-title" style="font-size:24px;">Vyber střelkyni</h2><div class="section-note">Po kliknutí se automaticky připíše gól.</div></div>
+        <button class="ghost small" id="closeGoalDialogBtn">Zavřít</button>
+      </div>
+      <div class="modal-list" id="goalDialogList"></div>
+    </div>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "acs-match-tracker-current-v2";
+    const HISTORY_KEY = "acs-match-tracker-history-v2";
+    const STARTERS_ON_FIELD = 5;
+    const defaultAcsRoster = [
+      "Adéla Němečková","Aneta Fíčková","Dora Sládková","Eliška Mizerová","Eliška Šimková",
+      "Ema Tuleškov","Isabella Marta Helmers","Josefína Viazanicová","Julie Krosová","Justýna Kubrová",
+      "Magdalena Prokůpková","Mia Lenny Haidinger","Natalia Rýdl","Natali Salačová","Nicol Čížková",
+      "Rebeka Neumanová","Sofie Hanzlíková","Sofie Zapletalová","Valentina Voříšková","Violetta Fořtová",
+      "Adéla Boudisová"
+    ];
+
+    const state = {acsPlayers:[],matchOpponentName:"Dukla",opponentGoals:0,shotsOnTarget:0,shotsOffTarget:0,matchEvents:[],totalPeriods:4,minutesPerPeriod:15,currentPeriod:1,timeLeft:900,isRunning:false,timerId:null,history:[]};
+    const $ = (id) => document.getElementById(id);
+    const escapeHtml = (value) => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+    const formatTime = (totalSeconds) => { const safe=Math.max(0,totalSeconds), m=Math.floor(safe/60), s=safe%60; return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); };
+    const scoreAcs = () => state.acsPlayers.reduce((sum,p)=>sum+p.goals,0);
+    const uniqueId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "id-"+Date.now()+"-"+Math.random().toString(16).slice(2);
+    const normalizeName = (name) => name.trim().toLowerCase();
+    const visibleEvents = () => state.matchEvents.filter((event)=>event.type==="goal");
+    const getElapsedMatchTime = () => {
+      const full=state.minutesPerPeriod*60, elapsedInCurrent=full-state.timeLeft, elapsedOverall=(state.currentPeriod-1)*full+elapsedInCurrent;
+      return formatTime(elapsedOverall);
+    };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        acsPlayers:state.acsPlayers,matchOpponentName:state.matchOpponentName,opponentGoals:state.opponentGoals,shotsOnTarget:state.shotsOnTarget,shotsOffTarget:state.shotsOffTarget,matchEvents:state.matchEvents,
+        totalPeriods:state.totalPeriods,minutesPerPeriod:state.minutesPerPeriod,currentPeriod:state.currentPeriod,timeLeft:state.timeLeft,history:state.history
+      }));
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
+    }
+
+    function loadState() {
+      try {
+        const raw=localStorage.getItem(STORAGE_KEY), historyRaw=localStorage.getItem(HISTORY_KEY);
+        if (historyRaw) state.history = JSON.parse(historyRaw) || [];
+        if (!raw) return;
+        const data=JSON.parse(raw);
+        state.acsPlayers=data.acsPlayers||[]; state.matchOpponentName=data.matchOpponentName||"Dukla"; state.opponentGoals=data.opponentGoals||0; state.shotsOnTarget=data.shotsOnTarget||0; state.shotsOffTarget=data.shotsOffTarget||0;
+        state.matchEvents=data.matchEvents||[]; state.totalPeriods=data.totalPeriods||4; state.minutesPerPeriod=data.minutesPerPeriod||15; state.currentPeriod=data.currentPeriod||1;
+        state.timeLeft=typeof data.timeLeft==="number" ? data.timeLeft : state.minutesPerPeriod*60;
+        $("opponentInput").value=""; $("periodInput").value=""; $("minutesInput").value="";
+      } catch(e){}
+    }
+
+    function addMatchEvent({team,playerName=null,type="goal",label=""}) {
+      const eventLabel = label || (playerName ? `Gól ${team} – ${playerName}` : `Gól ${team}`);
+      state.matchEvents.unshift({id:uniqueId(),period:state.currentPeriod,time:getElapsedMatchTime(),team,playerName,type,label:eventLabel});
+      render();
+    }
+
+    function availableRoster(){ return defaultAcsRoster.filter((name)=>!state.acsPlayers.some((player)=>player.name===name)); }
+
+    function renderRosterInput() {
+      const available=availableRoster();
+      $("rosterOptions").innerHTML=available.map((name)=>`<option value="${escapeHtml(name)}"></option>`).join("");
+      $("quickRosterChips").innerHTML=available.map((name)=>`<button class="chip" data-name="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join("");
+    }
+
+    function renderAcsPlayers() {
+      const list=$("acsPlayersList");
+      if (!state.acsPlayers.length) { list.innerHTML='<div class="empty">Zatím tu není žádná hráčka.</div>'; return; }
+      list.innerHTML=state.acsPlayers.map((player)=>`
+        <div class="player-row ${player.isOnField ? "on-field" : ""}">
+          <div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <div class="player-name">${escapeHtml(player.name)}</div>
+              ${player.isOnField ? '<span class="mini-tag">Ve hře</span>' : ""}
+            </div>
+            <div class="player-sub">Góly: ${player.goals} • Playtime: ${formatTime(player.playTimeSeconds)}</div>
+          </div>
+          <div class="controls">
+            <button class="ghost small" data-action="minus-player" data-id="${player.id}">−</button>
+            <div class="badge">${player.goals}</div>
+            <button class="small" data-action="plus-player" data-id="${player.id}">+</button>
+            <button class="${player.isOnField ? "secondary" : "ghost"} small" data-action="toggle-player" data-id="${player.id}">${player.isOnField ? "Jde ven" : "Jde do hry"}</button>
+            <button class="ghost small" data-action="remove-player" data-id="${player.id}">Smazat</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderGoalDialog() {
+      const list=$("goalDialogList");
+      if (!state.acsPlayers.length) { list.innerHTML='<div class="empty">Nejdřív přidej hráčky do zápisu.</div>'; return; }
+      list.innerHTML=state.acsPlayers.map((player)=>`<button class="secondary" style="justify-content:flex-start;text-align:left;" data-goal-player-id="${player.id}">${escapeHtml(player.name)} ${player.isOnField ? "• ve hře" : ""}</button>`).join("");
+    }
+
+    function renderTimeline() {
+      const events=visibleEvents(); $("eventsCount").textContent=events.length;
+      const list=$("timelineList");
+      if (!events.length) { list.innerHTML='<div class="empty">Zatím tu nejsou žádné situace. Jakmile zapíšeš gól, objeví se tady v přehledu.</div>'; return; }
+      list.innerHTML=events.map((event)=>`
+        <div class="event-row">
+          <div class="event-left">
+            <div class="event-icon">⏱</div>
+            <div><div class="event-label">${escapeHtml(event.label)}</div><div class="event-meta">Úsek ${event.period} • ${escapeHtml(event.time)}</div></div>
+          </div>
+          <div class="team-tag">${escapeHtml(event.team)}</div>
+        </div>`).join("");
+    }
+
+    function renderHistory() {
+      const list=$("historyList");
+      if (!state.history.length) { list.innerHTML='<div class="empty">Zatím tu není žádný uložený zápas.</div>'; return; }
+      list.innerHTML=state.history.map((match)=>`
+        <div class="history-row">
+          <div><div class="event-label">ACS ${match.acsScore} : ${match.opponentScore} ${escapeHtml(match.opponentName)}</div><div class="event-meta">${escapeHtml(match.dateLabel)} • ${match.totalPeriods} úseků po ${match.minutesPerPeriod} min</div></div>
+          <button class="ghost small" data-history-id="${match.id}">Načíst</button>
+        </div>`).join("");
+    }
+
+    function renderShots() {
+      $("shotsOnTop").textContent = state.shotsOnTarget;
+      $("shotsOffTop").textContent = state.shotsOffTarget;
+      $("shotsOnPanel").textContent = state.shotsOnTarget;
+      $("shotsOffPanel").textContent = state.shotsOffTarget;
+    }
+
+    function renderScores() {
+      const acs=scoreAcs(), opp=state.opponentGoals;
+      $("matchTitle").textContent=`ACS vs ${state.matchOpponentName}`; $("opponentTitle").textContent=state.matchOpponentName; $("opponentLabelTop").textContent=state.matchOpponentName;
+      $("acsScoreTop").textContent=acs; $("acsScorePanel").textContent=acs; $("opponentScoreTop").textContent=opp; $("opponentScorePanel").textContent=opp; $("opponentGoalsBig").textContent=opp;
+    }
+
+    function renderTimer() {
+      $("currentPeriodLabel").textContent=state.currentPeriod; $("totalPeriodsLabel").textContent=state.totalPeriods; $("minutesPerPeriodLabel").textContent=state.minutesPerPeriod;
+      $("timerDisplay").textContent=formatTime(state.timeLeft); $("timerToggleBtn").textContent=state.isRunning ? "Pauza" : "Start";
+    }
+
+    function renderOnFieldBadge() {
+      const count=state.acsPlayers.filter((p)=>p.isOnField).length, el=$("onFieldBadge");
+      el.textContent=`${count}/5 ve hře`; el.className="status-tag"+(count===STARTERS_ON_FIELD ? " ok" : "");
+    }
+
+    function render(){ renderScores(); renderRosterInput(); renderAcsPlayers(); renderGoalDialog(); renderTimeline(); renderTimer(); renderOnFieldBadge(); renderHistory(); saveState(); }
+
+    function addPlayerByName(name){
+      const trimmed=name.trim(); if(!trimmed) return;
+      if (state.acsPlayers.some((player)=>normalizeName(player.name)===normalizeName(trimmed))) return;
+      const onFieldCount=state.acsPlayers.filter((player)=>player.isOnField).length;
+      state.acsPlayers.push({id:uniqueId(),name:trimmed,goals:0,playTimeSeconds:0,isOnField:onFieldCount<STARTERS_ON_FIELD}); render();
+    }
+
+    function addGoalToPlayer(id){ const player=state.acsPlayers.find((p)=>p.id===id); if(!player) return; player.goals+=1; addMatchEvent({team:"ACS",playerName:player.name,type:"goal"}); render(); }
+    function removeGoalFromPlayer(id){
+      const player=state.acsPlayers.find((p)=>p.id===id); if(!player||player.goals<=0) return; player.goals-=1;
+      const index=state.matchEvents.findIndex((e)=>e.type==="goal"&&e.team==="ACS"&&e.playerName===player.name); if(index!==-1) state.matchEvents.splice(index,1); render();
+    }
+    function removePlayer(id){ state.acsPlayers=state.acsPlayers.filter((p)=>p.id!==id); render(); }
+    function togglePlayerOnField(id){
+      const player=state.acsPlayers.find((p)=>p.id===id); if(!player) return;
+      if(player.isOnField){ player.isOnField=false; render(); return; }
+      const onFieldCount=state.acsPlayers.filter((p)=>p.isOnField).length;
+      if(onFieldCount>=STARTERS_ON_FIELD){ alert("Na hřišti už je 5 hráček. Nejdřív pošli jednu hráčku ven."); return; }
+      player.isOnField=true; render();
+    }
+    function addOpponentGoal(){ state.opponentGoals+=1; addMatchEvent({team:state.matchOpponentName,type:"goal"}); render(); }
+    function removeOpponentGoal(){ if(state.opponentGoals<=0) return; state.opponentGoals-=1; const index=state.matchEvents.findIndex((e)=>e.type==="goal"&&e.team===state.matchOpponentName); if(index!==-1) state.matchEvents.splice(index,1); render(); }
+
+    function applyTimerSettings(){
+      state.totalPeriods=Math.max(1, parseInt($("periodInput").value||"1",10)||1);
+      state.minutesPerPeriod=Math.max(1, parseInt($("minutesInput").value||"1",10)||1);
+      state.currentPeriod=1; state.timeLeft=state.minutesPerPeriod*60; state.isRunning=false; stopTimer(); render();
+    }
+    function startNewMatch(){ state.matchOpponentName=$("opponentInput").value.trim()||"Soupeř"; state.acsPlayers=[]; state.opponentGoals=0; state.matchEvents=[]; applyTimerSettings(); $("customPlayerInput").value=""; $("rosterSearchInput").value=""; render(); }
+    function resetMatch(){ state.acsPlayers=state.acsPlayers.map((player)=>({...player,goals:0,playTimeSeconds:0,isOnField:false})); state.opponentGoals=0; state.matchEvents=[]; state.currentPeriod=1; state.timeLeft=state.minutesPerPeriod*60; state.isRunning=false; stopTimer(); render(); }
+    function saveToHistory(){
+      state.history.unshift({id:uniqueId(),dateLabel:new Date().toLocaleString("cs-CZ"),opponentName:state.matchOpponentName,acsScore:scoreAcs(),opponentScore:state.opponentGoals,shotsOnTarget:state.shotsOnTarget,shotsOffTarget:state.shotsOffTarget,totalPeriods:state.totalPeriods,minutesPerPeriod:state.minutesPerPeriod,acsPlayers:JSON.parse(JSON.stringify(state.acsPlayers)),matchEvents:JSON.parse(JSON.stringify(state.matchEvents))});
+      state.history=state.history.slice(0,30); render(); alert("Zápas uložen do historie.");
+    }
+    function loadHistoryMatch(id){
+      const match=state.history.find((m)=>m.id===id); if(!match) return;
+      state.matchOpponentName=match.opponentName; state.opponentGoals=match.opponentScore; state.shotsOnTarget=match.shotsOnTarget||0; state.shotsOffTarget=match.shotsOffTarget||0; state.totalPeriods=match.totalPeriods; state.minutesPerPeriod=match.minutesPerPeriod; state.currentPeriod=1; state.timeLeft=state.minutesPerPeriod*60;
+      state.acsPlayers=JSON.parse(JSON.stringify(match.acsPlayers)); state.matchEvents=JSON.parse(JSON.stringify(match.matchEvents)); $("opponentInput").value=""; $("periodInput").value=""; $("minutesInput").value=""; state.isRunning=false; stopTimer(); render();
+    }
+
+    function stopTimer(){ if(state.timerId){ clearInterval(state.timerId); state.timerId=null; } }
+    function startTimerLoop(){
+      stopTimer();
+      state.timerId=setInterval(()=>{
+        if(!state.isRunning) return;
+        if(state.timeLeft<=1){ state.timeLeft=0; state.isRunning=false; stopTimer(); render(); return; }
+        state.timeLeft-=1; state.acsPlayers.forEach((player)=>{ if(player.isOnField) player.playTimeSeconds+=1; }); render();
+      },1000);
+    }
+    function toggleTimer(){ if(state.timeLeft===0&&state.currentPeriod<=state.totalPeriods) state.timeLeft=state.minutesPerPeriod*60; state.isRunning=!state.isRunning; if(state.isRunning) startTimerLoop(); else stopTimer(); render(); }
+    function resetCurrentPeriod(){ state.timeLeft=state.minutesPerPeriod*60; state.isRunning=false; stopTimer(); render(); }
+    function goToNextPeriod(){ if(state.currentPeriod<state.totalPeriods){ state.currentPeriod+=1; state.timeLeft=state.minutesPerPeriod*60; } else state.timeLeft=0; state.isRunning=false; stopTimer(); render(); }
+
+    function buildPrintTemplate() {
+      const players = state.acsPlayers.slice().sort((a,b)=>b.goals-a.goals || b.playTimeSeconds-a.playTimeSeconds || a.name.localeCompare(b.name, "cs"));
+      const events = [...visibleEvents()].reverse();
+      $("printTemplate").innerHTML = `
+        <h1>ACS vs ${escapeHtml(state.matchOpponentName)}</h1>
+        <div class="muted">Zápasový report</div>
+        <p><strong>Skóre:</strong> ACS ${scoreAcs()} : ${state.opponentGoals} ${escapeHtml(state.matchOpponentName)}<br><strong>Střely ACS:</strong> na bránu ${state.shotsOnTarget}, mimo bránu ${state.shotsOffTarget}<br><strong>Formát utkání:</strong> ${state.totalPeriods} úseků, ${state.minutesPerPeriod} minut na úsek</p>
+        <h2>Hráčky ACS</h2>
+        <table>
+          <thead><tr><th>Jméno</th><th class="right">Playtime</th><th class="right">Góly</th></tr></thead>
+          <tbody>
+            ${players.length ? players.map((player)=>`<tr><td>${escapeHtml(player.name)}</td><td class="right">${formatTime(player.playTimeSeconds)}</td><td class="right">${player.goals}</td></tr>`).join("") : `<tr><td colspan="3">Žádné hráčky v zápisu.</td></tr>`}
+          </tbody>
+        </table>
+        <h2>Průběh utkání</h2>
+        ${events.length ? events.map((event)=>`<p><strong>${escapeHtml(event.label)}</strong><br><span class="muted">Úsek ${event.period} • ${escapeHtml(event.time)} • ${escapeHtml(event.team)}</span></p>`).join("") : `<p>Bez zaznamenaných událostí.</p>`}
+      `;
+    }
+
+    function exportPdfReport(){ buildPrintTemplate(); window.print(); }
+
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
+
+    function addShotOnTarget(){ state.shotsOnTarget += 1; render(); }
+    function removeShotOnTarget(){ if(state.shotsOnTarget <= 0) return; state.shotsOnTarget -= 1; render(); }
+    function addShotOffTarget(){ state.shotsOffTarget += 1; render(); }
+    function removeShotOffTarget(){ if(state.shotsOffTarget <= 0) return; state.shotsOffTarget -= 1; render(); }
+
+    $("newMatchBtn").addEventListener("click", startNewMatch);
+    $("quickOpponentGoalBtn").addEventListener("click", addOpponentGoal);
+    $("shotOnPlusBtn").addEventListener("click", addShotOnTarget);
+    $("shotOnMinusBtn").addEventListener("click", removeShotOnTarget);
+    $("shotOffPlusBtn").addEventListener("click", addShotOffTarget);
+    $("shotOffMinusBtn").addEventListener("click", removeShotOffTarget);
+    $("resetBtn").addEventListener("click", resetMatch);
+    $("saveHistoryBtn").addEventListener("click", saveToHistory);
+    $("exportBtn").addEventListener("click", exportPdfReport);
+    $("timerToggleBtn").addEventListener("click", toggleTimer);
+    $("timerResetBtn").addEventListener("click", resetCurrentPeriod);
+    $("timerNextBtn").addEventListener("click", goToNextPeriod);
+    $("bigGoalBtn").addEventListener("click", ()=>$("goalDialog").showModal());
+    $("closeGoalDialogBtn").addEventListener("click", ()=>$("goalDialog").close());
+
+    $("goalDialogList").addEventListener("click", (e)=>{ const btn=e.target.closest("button[data-goal-player-id]"); if(!btn) return; addGoalToPlayer(btn.dataset.goalPlayerId); $("goalDialog").close(); });
+    $("addRosterSearchBtn").addEventListener("click", ()=>{ addPlayerByName($("rosterSearchInput").value); $("rosterSearchInput").value=""; render(); });
+    $("rosterSearchInput").addEventListener("keydown", (e)=>{ if(e.key==="Enter"){ addPlayerByName($("rosterSearchInput").value); $("rosterSearchInput").value=""; render(); }});
+    $("quickRosterChips").addEventListener("click", (e)=>{ const btn=e.target.closest("button[data-name]"); if(!btn) return; addPlayerByName(btn.dataset.name); render(); });
+    $("addCustomBtn").addEventListener("click", ()=>{ addPlayerByName($("customPlayerInput").value); $("customPlayerInput").value=""; render(); });
+    $("customPlayerInput").addEventListener("keydown", (e)=>{ if(e.key==="Enter"){ addPlayerByName($("customPlayerInput").value); $("customPlayerInput").value=""; render(); }});
+    $("opponentPlusBtn").addEventListener("click", addOpponentGoal);
+    $("opponentMinusBtn").addEventListener("click", removeOpponentGoal);
+    $("acsPlayersList").addEventListener("click", (e)=>{ const button=e.target.closest("button[data-action]"); if(!button) return; const action=button.dataset.action, id=button.dataset.id; if(action==="plus-player") addGoalToPlayer(id); if(action==="minus-player") removeGoalFromPlayer(id); if(action==="remove-player") removePlayer(id); if(action==="toggle-player") togglePlayerOnField(id); });
+    $("historyList").addEventListener("click", (e)=>{ const btn=e.target.closest("button[data-history-id]"); if(!btn) return; loadHistoryMatch(btn.dataset.historyId); });
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
